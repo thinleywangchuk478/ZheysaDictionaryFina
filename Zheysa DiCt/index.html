@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="dz" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dzongkha Honorific Dictionary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1f1e1c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dzongkha Dict">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+
+  <div class="page-bg"></div>
+
+  <!-- Theme toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+    <span class="toggle-track">
+      <span class="toggle-thumb">
+        <i class="bi bi-sun-fill icon-light"></i>
+        <i class="bi bi-moon-fill icon-dark"></i>
+      </span>
+    </span>
+    <span class="toggle-label" id="toggleLabel">Light</span>
+  </button>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="badge-pill">
+        <i class="bi bi-book"></i>
+        Reference Dictionary
+      </div>
+      <h1 class="title">Dzongkha Honorific<br>Dictionary</h1>
+      <p class="tagline">Discover the honorific forms of Dzongkha words</p>
+    </header>
+
+    <!-- Word of the Day -->
+    <div class="wotd-card" id="wotdCard">
+      <div class="wotd-label"><i class="bi bi-stars"></i> ད་རིས་ཀྱི་མིང་ཚིག། Word of the Day</div>
+      <div class="wotd-body">
+        <span class="wotd-word" id="wotdWord">—</span>
+        <span class="wotd-english" id="wotdEnglish"></span>
+      </div>
+      <div class="wotd-honorific" id="wotdHonorific">—</div>
+      <button class="wotd-search-btn" id="wotdSearchBtn"><i class="bi bi-search"></i> View full entry</button>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-wrap">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          id="wordInput"
+          class="search-input"
+          type="text"
+          placeholder="Search in Dzongkha or English…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search Dzongkha word"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
+        >
+        <button class="clear-btn" id="clearBtn" aria-label="Clear input" style="display:none;">
+          <i class="bi bi-x"></i>
+        </button>
+        <ul class="suggestions-dropdown" id="suggestions" role="listbox"></ul>
+      </div>
+    </div>
+
+    <!-- Recent Searches -->
+    <div class="recent-wrap" id="recentWrap" style="display:none;">
+      <div class="recent-header">
+        <span><i class="bi bi-clock-history"></i> Recent searches</span>
+        <button class="recent-clear-btn" id="recentClearBtn">Clear</button>
+      </div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-area" id="output">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-translate"></i></div>
+        <p class="empty-title">Search to begin</p>
+        <p class="empty-sub">Type a Dzongkha word <strong>or</strong> an English word to find the honorific form.</p>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="status-dot loading" id="statusDot"></span>
+      <span id="statusText">Loading dictionary…</span>
+    </div>
+
+    <!-- Action Buttons Row -->
+    <div class="action-row">
+      <button class="action-btn" id="browseBtn">
+        <i class="bi bi-list-ul"></i> ཞེ་སའི་ཚིག་ཐོ།<br>Browse All
+      </button>
+      <button class="action-btn" id="quizBtn">
+        <i class="bi bi-patch-question"></i> རིག་བསྡུར།<br>Quiz Mode
+      </button>
+      <button class="action-btn accent" id="contributeBtn">
+        <i class="bi bi-plus-circle"></i> མིང་ཚིག་ཁ་སྐོང་།<br>Contribute
+      </button>
+    </div>
+
+    <!-- Favorites -->
+    <div class="favorites-section" id="favoritesSection" style="display:none;">
+      <div class="section-header">
+        <span><i class="bi bi-bookmark-heart"></i> Saved Words</span>
+        <button class="section-close" id="favCloseBtn"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="favorites-list" id="favoritesList"></div>
+    </div>
+
+    <!-- Browse All Modal -->
+    <div class="modal-overlay" id="browseModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title"><i class="bi bi-list-ul"></i> All Words</span>
+          <button class="modal-close" id="browseClose"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <input class="modal-search" id="browseSearch" placeholder="Filter words…" autocomplete="off">
+        <div class="browse-list" id="browseList"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div class="modal-overlay" id="quizModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title"><i class="bi bi-patch-question"></i> རིག་བསྡུར། Quiz</span>
+          <button class="modal-close" id="quizClose"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="quiz-body" id="quizBody"></div>
+      </div>
+    </div>
+
+    <!-- Contribute Modal -->
+    <div class="modal-overlay" id="contributeModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title"><i class="bi bi-plus-circle"></i> མིང་ཚིག་ཁ་སྐོང་། Contribute a Word</span>
+          <button class="modal-close" id="contributeClose"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="contribute-body">
+          <p class="contribute-desc">ང་བཅས་ནང་མེད་པའི་ཚིག་ ན་གིས་གནང་མི་མིང་ཚིག་གསརཔ་དང་ དེའི་ཞེ་སའི་ཚིག་གཅིགཔོ་འདི་གིས་ཡང་ ང་བཅས་འབྲུག་པའི་ན་གཞོན་ཨ་ལོ་ཚུ་གིས་ ཞེ་སའི་ཚིག་ཚུ་ཚང་ལ་མ་ནོར་བར་ ཤེས་ཚུགས་པའི་རྟེན་འབྲེལ་ཡོད་ལགས། བཀའ་དྲིན་ཆེ།</p>
+          <div class="form-group">
+            <label>མིང་གསལ། Your Name</label>
+            <input type="text" id="cName" placeholder="e.g. Thinley Wangchuk" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>མིང་གསལ། གློག་འཕྲིན་ཁ་བྱང་། Your Email</label>
+            <input type="email" id="cEmail" placeholder="e.g. tshering@example.com" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>རྫོང་ཁའི་ཚིག། Dzongkha Word</label>
+            <input type="text" id="cWord" placeholder="Dzongkha word" class="form-input dzo-input">
+          </div>
+          <div class="form-group">
+            <label>ཨིང་སྐད་ཀྱི་ཚིག། English Translation</label>
+            <input type="text" id="cEnglish" placeholder="e.g. eat" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>ཞེ་སའི་ཚིག། Honorific Form</label>
+            <input type="text" id="cHonorific" placeholder="Honorific term" class="form-input dzo-input">
+          </div>
+          <div class="form-group">
+            <label>གོ་དོན། Meaning in Dzongkha</label>
+            <input type="text" id="cMeaning" placeholder="Dzongkha meaning" class="form-input dzo-input">
+          </div>
+          <div class="form-group">
+            <label>དཔེ། (རྗོད་ཚིག) Example Sentence</label>
+            <input type="text" id="cExample" placeholder="Example usage" class="form-input dzo-input">
+          </div>
+          <button class="submit-btn" id="submitContribution">
+            <i class="bi bi-send"></i> མིང་ཚིག་ཐོ་བཀོད་གནང་། Submit/Add Word
+          </button>
+          <div class="contribute-status" id="contributeStatus"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <i class="bi bi-c-circle"></i>
+      <span>Developed by <strong>PgDE (Dzongkha), Class of 2026</strong> &mdash; Paro College of Education</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .catch(err => console.warn('SW:', err));
+      });
+    }
+  </script>
+</body>
+</html>

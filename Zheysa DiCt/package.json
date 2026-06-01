@@ -1,0 +1,39 @@
+{
+  "name": "dzongkha-honorific-dictionary",
+  "version": "1.0.0",
+  "description": "Dzongkha Honorific Dictionary",
+  "main": "main.js",
+  "author": "PgDE Dzongkha 2026 - Paro College of Education",
+  "scripts": {
+    "start": "electron .",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "electron": "^28.0.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.pce.dzongkha-dict",
+    "productName": "Dzongkha Honorific Dictionary",
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "main.js",
+      "ThinwangT_Joyig.ttf",
+      "manifest.json",
+      "icons/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icons/icon-192.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icons/icon-192.png"
+    }
+  }
+}
